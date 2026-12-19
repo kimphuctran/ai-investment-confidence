@@ -8,7 +8,16 @@ A factory is considering a dedicated testing line. Its usual forecast puts the a
 
 [Run this lab](https://kimphuctran.github.io/ai-investment-confidence/) · [Download the standalone lab](https://github.com/kimphuctran/ai-investment-confidence/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
+## Related manuscript
+
+*AI, Confidence, and Irreversible Investment under Fundamental Uncertainty: A Computational Economics Framework*  
+Kim-Phuc Tran · **Under review**
+
 [![Does the expected return clear the hurdle? in the interactive lab](preview.webp)](https://kimphuctran.github.io/ai-investment-confidence/)
+
+### Research origins
+
+The AI and data science programme for the fashion industry began in **2019**. It connected demand forecasting with operational decisions. This study asks how much confidence a manager needs in a forecast before committing to equipment that is difficult to resell.
 
 ## A first experiment
 
@@ -62,6 +71,7 @@ The standalone page embeds the same calculation as `model.js`. After editing the
 
 ## Related experiments in this repository
 
-- [SCOPE-HCLM and changing approval rules](https://kimphuctran.github.io/ai-investment-confidence/experiments/scope-hclm/) · Can sending more orders to a manager raise the risk of automatic approval? [Source and assumptions](experiments/scope-hclm/)
+- [SCOPE-HCLM and changing approval rules](https://kimphuctran.github.io/ai-investment-confidence/experiments/scope-hclm/) · Can sending more orders to a manager raise the risk of automatic approval? [Source and assumptions](https://github.com/kimphuctran/ai-investment-confidence/tree/master/experiments/scope-hclm)  
+  Related manuscript · [*SCOPE-HCLM: Ontology-grounded risk assurance for business analytics under policy change*](https://github.com/kimphuctran/ai-investment-confidence/tree/master/experiments/scope-hclm#related-manuscript)
 
 [Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)

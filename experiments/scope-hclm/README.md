@@ -8,7 +8,16 @@ A purchasing team changes who may approve rush orders and pilot orders. Keep the
 
 [Run this lab](https://kimphuctran.github.io/ai-investment-confidence/experiments/scope-hclm/) · [Download the standalone lab](https://github.com/kimphuctran/ai-investment-confidence/raw/refs/heads/master/experiments/scope-hclm/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
+## Related manuscript
+
+*SCOPE-HCLM: Ontology-grounded risk assurance for business analytics under policy change*  
+Kim Phuc Tran · **Under review**
+
 [![Worst possible error rate among automatic approvals in the interactive lab](preview.webp)](https://kimphuctran.github.io/ai-investment-confidence/experiments/scope-hclm/)
+
+### Research origins
+
+The collaborative project on AI for responsible purchasing began in **2020**. SCOPE-HCLM examines which audit findings still apply when a purchasing team changes its rules for automatic approval.
 
 ## A first experiment
 

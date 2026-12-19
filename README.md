@@ -6,9 +6,9 @@
 
 A factory is considering a dedicated testing line. Its usual forecast puts the annual return at 6%. Managers gradually give an AI forecast more weight as they review the evidence over twelve quarters.
 
-[Download the standalone lab](https://github.com/kimphuctran/ai-investment-confidence/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
+[Run this lab](https://kimphuctran.github.io/ai-investment-confidence/) · [Download the standalone lab](https://github.com/kimphuctran/ai-investment-confidence/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
-[![Does the expected return clear the hurdle? in the interactive lab](preview.webp)](index.html)
+[![Does the expected return clear the hurdle? in the interactive lab](preview.webp)](https://kimphuctran.github.io/ai-investment-confidence/)
 
 ## A first experiment
 
@@ -59,3 +59,9 @@ node scenarios.test.js
 The standalone page embeds the same calculation as `model.js`. After editing the model, use `node sync.js` to refresh the embedded copy. The README table and screenshot reflect the original settings.
 
 [Explore the research software collection](https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc)
+
+## Related experiments in this repository
+
+- [SCOPE-HCLM and changing approval rules](https://kimphuctran.github.io/ai-investment-confidence/experiments/scope-hclm/) · Can sending more orders to a manager raise the risk of automatic approval? [Source and assumptions](experiments/scope-hclm/)
+
+[Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)

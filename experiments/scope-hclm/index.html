@@ -76,10 +76,22 @@ td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
 @media(max-width:940px){.grid{grid-template-columns:275px minmax(0,1fr);gap:12px}.panel{padding:17px}.card{padding:12px}.cards{gap:6px}}
 @media(max-width:790px){.grid{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control{padding:10px 0}.control:nth-child(3){border:none}#try{margin:12px 0}.tools .tag{display:none}.buttons{gap:5px}button{padding:9px 11px}.toolbar{margin-top:16px}.tools{gap:10px}}
 @media(max-width:540px){.wrap{width:93%}.panel{padding:15px}.brand{font-size:14px;gap:9px}.brand small{font-size:10px}.brand svg{height:32px;width:32px}.tools a:first-of-type{display:none}main{padding-top:18px}.controls{column-gap:16px}.control .row:first-child{display:block}.control output{padding:0;display:block;text-align:left}.control{font-size:12px}.card small{font-size:11px}.card strong{font-size:12px;line-height:1.2;display:block}.cards{gap:5px}.card{padding:10px}.card b{font-size:19px}.charthead{display:block}.conclusion{padding:16px}#scenario{font-size:14px}.buttons button{font-size:12px;padding:8px}#try{font-size:13px}.control input{margin-top:2px}}
+
+#lab-language{border-radius:8px;background:#fff;color:#143447;border:1px solid #aac5cf;padding:8px 10px;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer}
+#lab-language:focus-visible{outline:3px solid #f5b04a;outline-offset:3px}
+
+nav,footer{flex-wrap:wrap}
+.brand,.legend span,.control,.card,.panel,aside,.grid>*{min-width:0}
+.card,.control,.legend,#tip,#formula,button,h1,h2,.kicker{overflow-wrap:anywhere;hyphens:auto}
+.control output{flex-shrink:0;max-width:48%}
+.control input{min-width:0}
+.legend i{flex:none}
+@media(max-width:940px){.tools{gap:12px}.tools .tag{display:none}.control .row:first-child{flex-wrap:wrap}.control output{max-width:none;padding-left:0}}
+@media(max-width:620px){nav{gap:10px}.tools{justify-content:space-between;width:100%}.tools a:first-of-type{display:inline}.tools{gap:6px}.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px}.card small{grid-column:1}.card b{grid-column:2;grid-row:1/3;max-width:42vw;text-align:right}.control output{max-width:none}footer{gap:10px}}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/ai-investment-confidence/tree/master/experiments/scope-hclm">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><select id="lab-language" aria-label="Language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/ai-investment-confidence/tree/master/experiments/scope-hclm">GitHub ↗</a></div></nav></header>
 <main class="wrap">
 <div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
 <div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
@@ -167,14 +179,121 @@ if(typeof module!=='undefined')module.exports=model;
 
 </script>
 <script>
-(()=>{
+((base)=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString('en-GB',{maximumFractionDigits:4}):String(x);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const languages=['en','fr','vi','nl'], storageKey='kpt-lab-language';
+const picker=document.getElementById('lab-language');
+const requested=new URLSearchParams(location.search).get('lang');
+let preferred;
+try{preferred=localStorage.getItem(storageKey)}catch{}
+let lang=[requested,preferred,'en'].find(code=>languages.includes(code));
+function applyLanguage(code){
+ lang=code;
+ document.documentElement.lang=lang;
+ picker.value=lang;
+ picker.setAttribute('aria-label',t('Language'));
+ try{localStorage.setItem(storageKey,lang)}catch{}
+}
+picker.onchange=()=>{
+ const next=picker.value;
+ try{const u=new URL(location.href);u.searchParams.set('lang',next);history.replaceState(history.state,'',u)}catch{}
+ renderLanguage(next);
+};
+const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString(({en:'en-GB',fr:'fr-FR',vi:'vi-VN',nl:'nl-NL'})[lang],{maximumFractionDigits:4}):String(x);
 const withUnit=(x,u)=>fmt(x)+(u==='%'?u:u?' '+u:'');
 const colours=['var(--a)','var(--b)','var(--c)'];
-let vals=model.controls.map(c=>c[5]),last,pinned;
+// Display strings are kept separate from the model and its numeric arrays.
+// Each entry gives the French, Vietnamese and Dutch versions, in that order.
+const translations={
+ "Language":["Langue","Ngôn ngữ","Taal"],
+ "RESEARCH LAB":["LABO DE RECHERCHE","PHÒNG NGHIÊN CỨU","ONDERZOEKSLAB"],
+ "Research authors":["Auteurs de l’étude","Tác giả nghiên cứu","Onderzoekers"],
+ "All projects ↗":["Tous les projets ↗","Tất cả dự án ↗","Alle projecten ↗"],
+ "Scenarios":["Scénarios","Kịch bản","Scenario’s"],
+ "Pin comparison":["Épingler pour comparer","Ghim để so sánh","Vastzetten om te vergelijken"],
+ "Clear comparison":["Effacer la comparaison","Bỏ so sánh","Vergelijking wissen"],
+ "Saved → current":["Enregistré → actuel","Đã lưu → hiện tại","Opgeslagen → huidig"],
+ "Export CSV ↓":["Exporter en CSV ↓","Xuất CSV ↓","CSV exporteren ↓"],
+ "Save JSON ↓":["Enregistrer en JSON ↓","Lưu JSON ↓","JSON opslaan ↓"],
+ "Assumptions":["Hypothèses","Giả định","Aannames"],
+ "↺ Reset":["↺ Réinitialiser","↺ Đặt lại","↺ Herstellen"],
+ "Try this":["À vous de jouer","Hãy thử","Probeer dit"],
+ "Model, assumptions and limits":["Modèle, hypothèses et limites","Mô hình, giả định và giới hạn","Model, aannames en beperkingen"],
+ "View numerical results":["Afficher les résultats chiffrés","Xem kết quả dạng số","Numerieke resultaten bekijken"],
+ "Illustrative simulation · Synthetic inputs · Runs locally in your browser":["Simulation illustrative · Données synthétiques · Calcul dans votre navigateur","Mô phỏng minh họa · Dữ liệu giả lập · Chạy cục bộ trên trình duyệt","Illustratieve simulatie · Synthetische gegevens · Draait lokaal in uw browser"],
+ "Inspect the model ↗":["Voir le modèle ↗","Xem mô hình ↗","Model bekijken ↗"],
+ "SCOPE-HCLM and changing approval rules":["SCOPE-HCLM et évolution des règles d’approbation","SCOPE-HCLM và thay đổi quy tắc phê duyệt","SCOPE-HCLM en veranderende goedkeuringsregels"],
+ "Business analytics":["Analyse de gestion","Phân tích kinh doanh","Bedrijfsanalyse"],
+ "Can sending more orders to a manager raise the risk of automatic approval?":["Confier plus de commandes à un responsable peut-il rendre les approbations automatiques plus risquées ?","Chuyển thêm đơn hàng cho quản lý xét duyệt có thể làm tăng rủi ro phê duyệt tự động không?","Kan het risico van automatische goedkeuring stijgen als een manager meer orders beoordeelt?"],
+ "A purchasing team changes who may approve rush orders and pilot orders. Keep the AI scores fixed and compare what an audit of all approvals can establish with what separate audits by order type add.":["Le service achats modifie les droits d’approbation des commandes urgentes et pilotes. À scores d’IA constants, comparez les conclusions d’un audit global à celles d’audits distincts par type de commande.","Bộ phận mua hàng thay đổi quyền duyệt đơn gấp và đơn thử nghiệm. Giữ nguyên điểm AI và so sánh kết luận từ kiểm toán chung với thông tin bổ sung từ kiểm toán từng loại đơn.","De inkoopafdeling wijzigt wie spoedorders en proeforders mag goedkeuren. Houd de AI-scores gelijk en vergelijk wat een gezamenlijke audit aantoont met de extra informatie uit audits per ordertype."],
+ "SCOPE-HCLM links permission to act with the evidence supporting that action. This example asks how much an earlier audit can establish about errors among orders eligible under a revised policy.":["SCOPE-HCLM relie l’autorisation d’agir aux preuves qui la justifient. Que révèle un audit antérieur sur les erreurs possibles parmi les commandes admissibles selon la nouvelle règle ?","SCOPE-HCLM gắn quyền hành động với bằng chứng làm căn cứ cho hành động đó. Kết quả kiểm toán trước đây cho biết gì về sai sót trong các đơn đủ điều kiện theo chính sách mới?","SCOPE-HCLM koppelt de bevoegdheid om te handelen aan het onderliggende bewijs. Wat zegt een eerdere audit over fouten bij orders die onder de nieuwe regel in aanmerking komen?"],
+ "Rush orders sent to review":["Commandes urgentes à réexaminer","Đơn gấp chuyển xét duyệt","Te beoordelen spoedorders"],
+ "of 15":["sur 15","trên 15","van 15"],
+ "Pilot orders added":["Commandes pilotes ajoutées","Đơn thử nghiệm bổ sung","Toegevoegde proeforders"],
+ "of 40":["sur 40","trên 40","van 40"],
+ "Possible new errors":["Nouvelles erreurs possibles","Số lỗi mới có thể phát sinh","Mogelijke nieuwe fouten"],
+ "orders":["commandes","đơn","orders"],
+ "Error rate limit":["Taux d’erreur maximal","Giới hạn tỷ lệ lỗi","Maximaal foutpercentage"],
+ "Audits disagree":["Audits divergents","Kiểm toán khác kết luận","Tegenstrijdige audits"],
+ "Original rules":["Règles initiales","Quy tắc ban đầu","Oorspronkelijke regels"],
+ "Wider delegation":["Délégation élargie","Mở rộng quyền duyệt","Ruimere delegatie"],
+ "Worst possible error rate among automatic approvals":["Taux d’erreur maximal des approbations automatiques","Tỷ lệ sai tối đa trong các đơn duyệt tự động","Hoogst mogelijke foutpercentage bij automatische goedkeuring"],
+ "Rush orders sent to a manager":["Commandes urgentes confiées au responsable","Đơn gấp chuyển cho quản lý","Spoedorders naar de manager"],
+ "Errors per 100 approvals":["Erreurs pour 100 approbations","Lỗi trên 100 đơn được duyệt","Fouten per 100 goedkeuringen"],
+ "Approvals = 45 + rush kept + pilots added   •   Risk bound = min(1, (old errors allowed + pilots added + new errors allowed) / approvals)":["Approbations = 45 + urgentes conservées + pilotes ajoutées   •   Borne de risque = min(1, (anciennes erreurs admises + pilotes ajoutées + nouvelles erreurs admises) / approbations)","Số đơn duyệt = 45 + đơn gấp giữ lại + đơn thử nghiệm thêm vào   •   Cận rủi ro = min(1, (số lỗi cũ cho phép + đơn thử nghiệm thêm vào + số lỗi mới cho phép) / số đơn duyệt)","Goedkeuringen = 45 + behouden spoedorders + toegevoegde proeforders   •   Risicogrens = min(1, (toegestane oude fouten + toegevoegde proeforders + toegestane nieuwe fouten) / goedkeuringen)"],
+ "Of 100 orders, the AI originally approved 45 routine and 15 rush orders. The pooled audit allows at most six mistaken approvals. Separate audits allow at most one routine and four rush errors. With group evidence, the old errors still possible are one plus the smaller of four and the number of rush orders kept.":["Sur 100 commandes, l’IA en approuvait 45 ordinaires et 15 urgentes. L’audit global autorise six erreurs au plus. Les audits distincts en autorisent une sur les commandes ordinaires et quatre sur les urgentes. Par groupe, il reste donc au plus une erreur plus le minimum entre quatre et le nombre d’urgentes conservées.","Trong 100 đơn, AI ban đầu duyệt 45 đơn thường và 15 đơn gấp. Kiểm toán chung cho phép tối đa sáu lỗi. Kiểm toán riêng giới hạn một lỗi với đơn thường và bốn lỗi với đơn gấp. Theo nhóm, số lỗi cũ tối đa còn lại bằng một cộng với số nhỏ hơn giữa bốn và số đơn gấp giữ lại.","Van 100 orders keurde AI eerst 45 gewone en 15 spoedorders goed. De gezamenlijke audit laat maximaal zes fouten toe. Aparte audits laten één fout bij gewone en vier bij spoedorders toe. Per groep blijven hoogstens één plus het minimum van vier en het aantal behouden spoedorders aan oude fouten mogelijk."],
+ "Any of the 40 previously excluded pilot orders could be wrong if approved. The new error allowance lets previously correct approvals become errors while group counts stay fixed. The curves show worst cases under these assumed limits. Human review outcomes are outside the calculation.":["Chacune des 40 commandes pilotes exclues pourrait être approuvée à tort. La marge de nouvelles erreurs permet à des approbations correctes de devenir erronées à effectifs constants. Les courbes montrent les pires cas selon ces limites, hors résultats du contrôle humain.","Bất kỳ đơn nào trong 40 đơn thử nghiệm từng bị loại cũng có thể bị duyệt nhầm. Hạn mức lỗi mới cho phép đơn từng được duyệt đúng trở thành sai khi quy mô nhóm không đổi. Đường biểu diễn cho thấy trường hợp xấu nhất theo các giới hạn này, chưa tính kết quả xét duyệt của con người.","Elk van de 40 eerder uitgesloten proeforders kan ten onrechte worden goedgekeurd. De marge voor nieuwe fouten laat eerder juiste goedkeuringen fout worden bij vaste groepsgroottes. De curves tonen de ongunstigste gevallen binnen die grenzen. Menselijke beoordelingen tellen niet mee."],
+ "Start with Original rules and send one rush order to a manager. Why does the pooled bound rise? Keep increasing review and find where the bound using group audits starts to fall.":["Avec les règles initiales, confiez une commande urgente au responsable. Pourquoi la borne globale augmente-t-elle ? Augmentez le nombre de contrôles et repérez quand la borne par groupe commence à baisser.","Bắt đầu với quy tắc ban đầu và chuyển một đơn gấp cho quản lý. Vì sao cận chung tăng? Tiếp tục chuyển thêm đơn để tìm điểm cận theo nhóm bắt đầu giảm.","Begin met de oorspronkelijke regels en stuur één spoedorder naar de manager. Waarom stijgt de gezamenlijke bovengrens? Verhoog het aantal controles tot de grens op basis van groepsaudits begint te dalen."],
+ "Automatic approvals":["Approbations automatiques","Đơn duyệt tự động","Automatisch goedgekeurd"],
+ "Out of # purchase orders":["Sur # commandes","Trong # đơn mua hàng","Van # inkooporders"],
+ "Pooled bound":["Borne globale","Cận chung","Gezamenlijke bovengrens"],
+ "Using the original combined audit":["Audit global initial","Theo kiểm toán chung ban đầu","Volgens de oorspronkelijke gezamenlijke audit"],
+ "Group bound":["Borne par groupe","Cận theo nhóm","Bovengrens per groep"],
+ "Adding evidence by order type":["Avec les preuves par type","Thêm bằng chứng theo loại đơn","Met bewijs per ordertype"],
+ "Pooled audit":["Audit global","Kiểm toán chung","Gezamenlijke audit"],
+ "Group audits":["Audits par groupe","Kiểm toán theo nhóm","Groepsaudits"],
+ "Error limit":["Seuil d’erreur","Giới hạn lỗi","Foutgrens"],
+ "Only the group audits support the revised rule":["Seuls les audits par groupe justifient la règle révisée","Chỉ kiểm toán theo nhóm ủng hộ quy tắc mới","Alleen de groepsaudits ondersteunen de nieuwe regel"],
+ "Both audits support the revised rule":["Les deux audits justifient la règle révisée","Cả hai cách kiểm toán đều ủng hộ quy tắc mới","Beide audits ondersteunen de nieuwe regel"],
+ "Neither audit establishes that the rule meets the limit":["Aucun audit ne garantit le respect de la limite","Cả hai cách kiểm toán đều chưa chứng minh quy tắc đạt giới hạn","Geen van beide audits toont aan dat de regel aan de grens voldoet"],
+ "Of # automatic approvals, up to # could be wrong under the pooled audit and # with group evidence. The #% limit allows at most # errors. The rule keeps # rush orders.":["Sur # approbations automatiques, jusqu’à # pourraient être erronées selon l’audit global et # selon les audits par groupe. Le seuil de # % autorise # erreurs au plus. La règle conserve # commandes urgentes.","Trong # đơn duyệt tự động, có thể sai tối đa # đơn theo kiểm toán chung và # đơn theo nhóm. Giới hạn #% cho phép tối đa # lỗi. Quy tắc giữ lại # đơn gấp.","Van # automatische goedkeuringen kunnen er volgens de gezamenlijke audit maximaal # fout zijn en volgens de groepsaudits #. Bij #% zijn hoogstens # fouten toegestaan. De regel behoudt # spoedorders."]
+};
+function t(value){
+ if(lang==='en'||typeof value!=='string')return value;
+ const slot=languages.indexOf(lang)-1;
+ if(Object.hasOwn(translations,value))return translations[value][slot];
+ const numbers=[];
+ const key=value.replace(/[−-]?\d+(?:\.\d+)?/g,n=>{numbers.push(n.replace('.',','));return '#'});
+ if(!Object.hasOwn(translations,key))return /[A-Za-z]/.test(value)?value:value.replace(/(\d)\.(?=\d)/g,'$1,');
+ let i=0;
+ return translations[key][slot].replace(/#/g,()=>numbers[i++]);
+}
+function translatedModel(){
+ const m={...base};
+ for(const k of ['area','title','question','description','reference','chart','formula','exercise','x','y'])m[k]=t(base[k]);
+ m.notes=base.notes.map(t);
+ m.controls=base.controls.map(([name,unit,...range])=>[t(name),t(unit),...range]);
+ m.presets=base.presets.map(([name,values])=>[t(name),values]);
+ m.run=values=>{
+  const r=base.run(values);
+  return {...r,metrics:r.metrics.map(row=>row.map(t)),lines:r.lines.map(([name,series])=>[t(name),series]),verdict:t(r.verdict),detail:t(r.detail)};
+ };
+ return m;
+}
+const labels=[...document.querySelectorAll('.tools .tag, .tools a:first-of-type, #csv, #json, aside h2, #reset, #try .kicker, details summary, footer span, footer a, .brand small')].map(el=>[el,el.textContent]);
+const credit=document.title.slice(document.title.indexOf(' · '));
+let vals=base.controls.map(c=>c[5]),last,pinned,model;
+function renderLanguage(code){
+ applyLanguage(code);
+ model=translatedModel();
+ document.title=model.title+credit;
+ document.querySelector('meta[name=description]').content=model.question;
+ for(const [el,label] of labels)el.textContent=t(label);
+ $('presets').setAttribute('aria-label',t('Scenarios'));
+ if(pinned)pinned=record(pinned.inputs.map(x=>x.value));
+
 for(const k of ['area','question','chart','formula','exercise','reference'])$(k).textContent=model[k];
 $('area').textContent=model.area+'   /   '+model.title;
 $('unit').textContent=model.y;$('scenario').textContent=model.description;
@@ -182,6 +301,10 @@ $('notes').innerHTML=model.notes.map(s=>'<p>'+esc(s)+'</p>').join('');
 $('sliders').innerHTML=model.controls.map(([name,u,min,max,step,v],i)=>
 '<label class="control"><span class="row"><span>'+esc(name)+'</span><output id="v'+i+'" for="c'+i+'"></output></span><input id="c'+i+'" aria-label="'+esc(name)+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><span class="row ends"><span>'+fmt(min)+'</span><span>'+fmt(max)+'</span></span></label>').join('');
 $('presets').innerHTML=model.presets.map(([n],i)=>'<button data-preset="'+i+'">'+esc(n)+'</button>').join('');
+model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
+document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
+refresh();
+}
 function graph({labels,lines}){
  const plot=$('plot'),W=Math.max(248,Math.floor(plot.clientWidth)),H=W<470?228:252;
  const all=lines.flatMap(a=>a[1]),min=Math.min(...all),max=Math.max(...all),range=(max-min)||Math.abs(max)||1;
@@ -197,7 +320,7 @@ function graph({labels,lines}){
  for(const t of ticks)svg+='<path d="M'+L+' '+Y(t)+'H'+R+'" stroke="'+(t===0?'#99acb7':'#dce5eb')+'"/>'+txt(L-9,Y(t)+4,fmt(t),'end');
  const n=Math.max(1,Math.min(labels.length-1,Math.floor((R-L)/Math.max(58,...labels.map(x=>fmt(x).length*8+9)))));
  for(let i=0;i<=n;i++){let j=Math.round(i*(labels.length-1)/n);svg+=txt(X(j),B+19,fmt(labels[j]))}
- svg+=txt((L+R)/2,H-3,model.x);
+ svg+=txt(W/2,H-3,model.x);
  lines.forEach(([_,ys],j)=>{
  const path=ys.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join('');
  svg+='<path d="'+path+'" stroke="'+colours[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-dasharray="'+['none','8 4','3 4'][j]+'"/>';
@@ -205,6 +328,8 @@ function graph({labels,lines}){
  });
  svg+='<path id="pointer" stroke="#778f9d" stroke-dasharray="3 3" fill="none"/></svg>';
  plot.innerHTML=svg+'<div id="tip" hidden></div>';
+ const axis=plot.querySelector('text:last-of-type');
+ if(axis&&axis.getComputedTextLength()>W-10){axis.setAttribute('textLength',W-10);axis.setAttribute('lengthAdjust','spacingAndGlyphs')}
  $('legend').innerHTML=lines.map(([s],i)=>'<span><i style="border-color:'+colours[i]+';border-bottom-style:'+['solid','dashed','dotted'][i]+'"></i>'+esc(s)+'</span>').join('');
  plot.onpointermove=e=>{
  const x=(e.clientX-plot.getBoundingClientRect().left)*W/plot.clientWidth,i=Math.round(Math.max(0,Math.min(1,(x-L)/(R-L)))*(labels.length-1));
@@ -215,25 +340,23 @@ function graph({labels,lines}){
  plot.onpointerleave=()=>{$('tip').hidden=true;$('pointer').removeAttribute('d')};
 }
 function rows(r){return [[model.x,...r.lines.map(x=>x[0])],...r.labels.map((v,i)=>[v,...r.lines.map(x=>x[1][i])])]}
-function record(){return {inputs:model.controls.map((c,i)=>({name:c[0],value:vals[i],unit:c[1]})),result:last}}
+function record(values=vals){return {inputs:model.controls.map((c,i)=>({name:c[0],value:values[i],unit:c[1]})),result:model.run(values.slice())}}
 function refresh(){
  last=model.run(vals.slice());
  model.controls.forEach((c,i)=>{$('v'+i).textContent=withUnit(vals[i],c[1]);$('c'+i).value=vals[i]});
  document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',String(model.presets[i][1].every((v,k)=>v===vals[k]))));
  $('metrics').innerHTML=last.metrics.map(([s,n,t])=>'<div class="card"><strong>'+esc(s)+'</strong><b>'+esc(n)+'</b><small>'+esc(t)+'</small></div>').join('');
  for(const k of ['verdict','detail'])$(k).textContent=last[k];
- $('pinned').hidden=!pinned;$('pin').textContent=pinned?'Clear comparison':'Pin comparison';
- if(pinned)$('pinned').innerHTML='<b>Saved → current</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
+ $('pinned').hidden=!pinned;$('pin').textContent=t(pinned?'Clear comparison':'Pin comparison');
+ if(pinned)$('pinned').innerHTML='<b>'+t('Saved → current')+'</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
  $('data').innerHTML='<table>'+rows(last).map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+fmt(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table>';
  graph(last);
 }
-model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
-document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
 $('reset').onclick=()=>{pinned=null;vals=model.controls.map(c=>c[5]);refresh()};
 $('pin').onclick=()=>{pinned=pinned?null:record();refresh()};
 function save(data,ext,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='scope-hclm.'+ext;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 $('csv').onclick=()=>save(rows(last).map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv','text/csv');
 $('json').onclick=()=>save(JSON.stringify({model:model.title,simulation:true,version:1,formula:model.formula,assumptions:model.notes,pinned:pinned||null,current:record()},null,2),'json','application/json');
-window.addEventListener('resize',()=>graph(last));refresh();
-})();
+window.addEventListener('resize',()=>graph(last));renderLanguage(lang);
+})(model);
 </script></body></html>

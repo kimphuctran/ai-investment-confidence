@@ -1,5 +1,7 @@
 # SCOPE-HCLM and changing approval rules
 
+**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
+
 [Kim Phuc Tran](https://sites.google.com/view/kim-phuc-tran) · ENSAIT, Université de Lille · GEMTEX
 
 ## Can sending more orders to a manager raise the risk of automatic approval?
